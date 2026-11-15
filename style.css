@@ -149,19 +149,3 @@ body {
 .feedback-form button:hover {
     background-color: #58803f;
 }
-@media (max-width: 768px) {
-    .header-section {
-        flex-direction: column;
-        text-align: center;
-        gap: 20px;
-    }
-    .contact-info {
-        text-align: center;
-    }
-    .profile-info {
-        flex-direction: column;
-    }
-    .info-grid {
-        grid-template-columns: 1fr;
-    }
-}
