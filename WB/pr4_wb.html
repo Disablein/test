@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Заметки</title>
+    <style>
+        :root {
+            --primary-color: #6a4c9c;
+            --bg-color: #f4f4f4;
+            --border-color: #eee;
+            --text-main: #333;
+            --text-muted: #888;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 1100px;
+            height: 80vh;
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            display: flex;
+            overflow: hidden;
+        }
+
+        /* --- САЙДБАР --- */
+        .sidebar {
+            width: 320px;
+            background-color: #e8e8e8;
+            border-right: 1px solid #ddd;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar-header {
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #f0f0f0;
+            border-bottom: 1px solid #ddd;
+            height: 60px;
+        }
+
+        .sidebar-header h2 {
+            font-size: 16px;
+            color: #555;
+        }
+
+        .btn-add {
+            background-color: var(--primary-color);
+            color: #ffffff;
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            font-size: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding-bottom: 2px;
+        }
+
+        .notes-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px;
+        }
+
+        .note-item {
+            padding: 12px;
+            margin-bottom: 8px;
+            background-color: #ffffff;
+            border-radius: 6px;
+            cursor: pointer;
+            border-left: 4px solid transparent;
+        }
+
+        .note-item:hover {
+            background-color: #f9f9f9;
+        }
+
+        .note-item.active {
+            border-left-color: var(--primary-color);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+
+        .note-item-title {
+            font-weight: bold;
+            font-size: 14px;
+            color: var(--text-main);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .note-item-date {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        /* --- РЕДАКТОР --- */
+        .editor {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            padding: 15px 40px 20px 40px;
+            overflow: hidden;
+        }
+
+        .toolbar {
+            display: flex;
+            align-items: center;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 20px;
+            gap: 15px;
+        }
+
+        .toolbar-group {
+            display: flex;
+            gap: 5px;
+            align-items: center;
+            padding-right: 15px;
+            border-right: 1px solid var(--border-color);
+        }
+
+        .toolbar-group:last-child {
+            border-right: none;
+        }
+
+        .tool-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 4px 8px;
+            font-size: 15px;
+            color: #555;
+            border-radius: 4px;
+        }
+
+        .tool-btn:hover {
+            background-color: #f0f0f0;
+        }
+
+        .tool-btn.bold { font-weight: bold; }
+        .tool-btn.italic { font-style: italic; font-family: serif; }
+        .tool-btn.underline { text-decoration: underline; }
+
+        .font-size-select {
+            border: none;
+            background: transparent;
+            color: #555;
+            font-size: 14px;
+            outline: none;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .btn-delete {
+            background: none;
+            border: none;
+            color: #999;
+            cursor: pointer;
+            font-size: 15px;
+            margin-left: auto;
+        }
+
+        .btn-delete:hover {
+            color: #d9534f;
+        }
+
+        .editor-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            max-width: 100%;
+            overflow: hidden;
+        }
+
+        .input-title {
+            font-size: 28px;
+            font-weight: bold;
+            color: var(--text-main);
+            border: none;
+            outline: none;
+            margin-bottom: 5px;
+            width: 100%;
+        }
+
+        .note-date-display {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 15px;
+        }
+
+        .input-body {
+            flex: 1;
+            border: none;
+            outline: none;
+            font-size: 16px;
+            line-height: 1.6;
+            color: #444;
+            overflow-y: auto;
+            width: 100%;
+            max-width: 100%;
+            word-wrap: break-word; 
+            overflow-wrap: break-word;
+            white-space: pre-wrap; 
+        }
+
+        /* Защита от вылезания текста для всех вложенных элементов */
+        .input-body * {
+            max-width: 100%;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+        }
+
+        /* Утилитарные классы для спанов */
+        .span-12 { font-size: 12px; }
+        .span-14 { font-size: 14px; }
+        .span-16 { font-size: 16px; }
+        .span-18 { font-size: 18px; }
+        .span-24 { font-size: 24px; }
+        .span-36 { font-size: 36px; }
+
+        .input-body ul, 
+        .input-body ol {
+            padding-left: 25px;
+            margin-top: 10px;
+            margin-bottom: 10px;
+        }
+
+        .input-body:empty:before {
+            content: attr(data-placeholder);
+            color: #bbb;
+            pointer-events: none;
+            font-size: 16px;
+            font-weight: normal;
+        }
+
+        .empty-state {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: #aaa;
+            background-color: #ffffff;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h2>Все заметки</h2>
+                <button class="btn-add" id="addBtn">+</button>
+            </div>
+            <div class="notes-list" id="notesList"></div>
+        </div>
+
+        <div class="editor">
+            <div id="emptyState" class="empty-state">
+                <h2>Выберите заметку</h2>
+                <p>Или создайте новую, нажав на +</p>
+            </div>
+            
+            <div id="editorForm" class="hidden" style="height: 100%; display: flex; flex-direction: column;">
+                <div class="toolbar">
+                    <div class="toolbar-group">
+                        <button class="tool-btn" id="btnFontSmaller" title="Уменьшить шрифт">Aa</button>
+                        <button class="tool-btn" id="btnFontBigger" title="Увеличить шрифт" style="font-size: 18px;">Ao</button>
+                    </div>
+                    
+                    <div class="toolbar-group">
+                        <button class="tool-btn" data-command="insertUnorderedList" title="Маркированный список" style="font-weight: bold;">≡•</button>
+                        <button class="tool-btn" data-command="insertOrderedList" title="Нумерованный список" style="font-weight: bold;">1≡</button>
+                    </div>
+
+                    <div class="toolbar-group">
+                        <select class="font-size-select" id="fontSizeSelect">
+                            <option value="12">12 px</option>
+                            <option value="14">14 px</option>
+                            <option value="16" selected>16 px</option>
+                            <option value="18">18 px</option>
+                            <option value="24">24 px</option>
+                            <option value="36">36 px</option>
+                        </select>
+                    </div>
+                    <div class="toolbar-group">
+                        <button class="tool-btn bold" data-command="bold" title="Жирный">B</button>
+                        <button class="tool-btn italic" data-command="italic" title="Курсив">I</button>
+                        <button class="tool-btn underline" data-command="underline" title="Подчеркнутый">U</button>
+                    </div>
+                    <div class="toolbar-group">
+                        <button class="tool-btn" data-command="justifyLeft" title="По левому краю">Лев</button>
+                        <button class="tool-btn" data-command="justifyCenter" title="По центру">Центр</button>
+                        <button class="tool-btn" data-command="justifyRight" title="По правому краю">Прав</button>
+                    </div>
+                    <button class="btn-delete" id="deleteBtn">🗑 Удалить</button>
+                </div>
+
+                <div class="editor-content">
+                    <input type="text" id="inputTitle" class="input-title" placeholder="Заголовок">
+                    <div id="dateDisplay" class="note-date-display"></div>
+                    <div id="inputBody" class="input-body" contenteditable="true" data-placeholder="Начните вводить текст..."></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            let notes = JSON.parse(localStorage.getItem('notes_app')) || [];
+            let activeNoteId = null;
+            
+            // Текущий выбранный размер в памяти
+            let currentFontSize = "16"; 
+
+            const notesList = document.getElementById('notesList');
+            const emptyState = document.getElementById('emptyState');
+            const editorForm = document.getElementById('editorForm');
+            const inputTitle = document.getElementById('inputTitle');
+            const inputBody = document.getElementById('inputBody');
+            const dateDisplay = document.getElementById('dateDisplay');
+            const fontSizeSelect = document.getElementById('fontSizeSelect');
+
+            function saveToStorage() {
+                localStorage.setItem('notes_app', JSON.stringify(notes));
+            }
+
+            function renderList() {
+                notesList.innerHTML = '';
+                const sortedNotes = [...notes].sort((a, b) => b.id - a.id);
+
+                sortedNotes.forEach(note => {
+                    const noteElement = document.createElement('div');
+                    noteElement.className = `note-item ${note.id === activeNoteId ? 'active' : ''}`;
+                    const dateStr = new Date(note.id).toLocaleDateString('ru-RU');
+                    
+                    noteElement.innerHTML = `
+                        <div class="note-item-title">${note.title || 'Без названия'}</div>
+                        <div class="note-item-date">${dateStr}</div>
+                    `;
+
+                    noteElement.addEventListener('click', () => openNote(note.id));
+                    notesList.appendChild(noteElement);
+                });
+            }
+
+            function openNote(id) {
+                if (activeNoteId) saveCurrentNote();
+
+                activeNoteId = id;
+                const note = notes.find(n => n.id === id);
+
+                if (note) {
+                    emptyState.classList.add('hidden');
+                    editorForm.classList.remove('hidden');
+
+                    inputTitle.value = note.title;
+                    inputBody.innerHTML = note.body;
+                    
+                    currentFontSize = "16";
+                    fontSizeSelect.value = "16";
+
+                    const d = new Date(note.id);
+                    const options = { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' };
+                    dateDisplay.textContent = "Создано: " + d.toLocaleDateString('ru-RU', options);
+
+                    renderList();
+                    inputTitle.focus();
+                }
+            }
+
+            function saveCurrentNote() {
+                if (!activeNoteId) return;
+                const noteIndex = notes.findIndex(n => n.id === activeNoteId);
+                if (noteIndex !== -1) {
+                    notes[noteIndex].title = inputTitle.value;
+                    notes[noteIndex].body = inputBody.innerHTML;
+                    saveToStorage();
+                }
+            }
+
+            // --- ЛОГИКА РАЗМЕРА ШРИФТА ---
+
+            function applyFontSize(size) {
+                currentFontSize = size;
+                fontSizeSelect.value = size;
+                
+                const selection = window.getSelection();
+                
+                // Если текст ВЫДЕЛЕН, меняем только его
+                if (selection.rangeCount > 0 && !selection.isCollapsed) {
+                    // Используем временный 7-й размер через execCommand, чтобы создать тег <font>
+                    document.execCommand('fontSize', false, '7');
+                    
+                    // Находим все созданные теги <font> и заменяем их на <span> с нужным CSS
+                    inputBody.querySelectorAll('font[size="7"]').forEach(el => {
+                        const span = document.createElement('span');
+                        span.className = `span-${size}`;
+                        span.innerHTML = el.innerHTML;
+                        el.parentNode.replaceChild(span, el);
+                    });
+                }
+                inputBody.focus();
+            }
+
+            // Перехват ввода текста (когда ничего не выделено)
+            inputBody.addEventListener('keydown', (e) => {
+                // Если нажата печатная клавиша или Enter
+                if (e.key.length === 1 || e.key === 'Enter') {
+                    const selection = window.getSelection();
+                    
+                    if (selection.rangeCount > 0 && selection.isCollapsed) {
+                        let parent = selection.anchorNode.parentElement;
+                        const targetClass = `span-${currentFontSize}`;
+                        
+                        // Если родитель не имеет нужного класса, оборачиваем курсор в новый span
+                        if (!parent.classList.contains(targetClass)) {
+                            const span = document.createElement('span');
+                            span.className = targetClass;
+                            
+                            const range = selection.getRangeAt(0);
+                            range.insertNode(span);
+                            
+                            // Перемещаем курсор внутрь span
+                            range.selectNodeContents(span);
+                            range.collapse(false);
+                            selection.removeAllRanges();
+                            selection.addRange(range);
+                        }
+                    }
+                }
+            });
+
+            fontSizeSelect.addEventListener('change', (e) => applyFontSize(e.target.value));
+
+            const availableSizes = ["12", "14", "16", "18", "24", "36"];
+
+            document.getElementById('btnFontBigger').addEventListener('click', () => {
+                let idx = availableSizes.indexOf(currentFontSize);
+                if (idx < availableSizes.length - 1) applyFontSize(availableSizes[idx + 1]);
+            });
+
+            document.getElementById('btnFontSmaller').addEventListener('click', () => {
+                let idx = availableSizes.indexOf(currentFontSize);
+                if (idx > 0) applyFontSize(availableSizes[idx - 1]);
+            });
+
+            // --- ДРУГИЕ КОМАНДЫ ---
+            document.querySelectorAll('[data-command]').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const command = btn.getAttribute('data-command');
+                    document.execCommand(command, false, null);
+                    inputBody.focus();
+                });
+            });
+
+            // --- СИСТЕМНАЯ ЛОГИКА ---
+            document.getElementById('addBtn').addEventListener('click', () => {
+                const newNote = { id: Date.now(), title: '', body: '' };
+                notes.push(newNote);
+                saveToStorage();
+                openNote(newNote.id);
+            });
+
+            document.getElementById('deleteBtn').addEventListener('click', () => {
+                if (!activeNoteId) return;
+                if (confirm('Вы уверены, что хотите удалить эту заметку?')) {
+                    notes = notes.filter(n => n.id !== activeNoteId);
+                    activeNoteId = null;
+                    saveToStorage();
+                    renderList();
+                    emptyState.classList.remove('hidden');
+                    editorForm.classList.add('hidden');
+                    inputTitle.value = '';
+                    inputBody.innerHTML = '';
+                }
+            });
+
+            inputTitle.addEventListener('input', () => {
+                saveCurrentNote();
+                renderList();
+            });
+
+            inputBody.addEventListener('input', () => {
+                saveCurrentNote();
+            });
+
+            renderList();
+            
+            if (notes.length > 0) {
+                const newestNote = [...notes].sort((a, b) => b.id - a.id)[0];
+                openNote(newestNote.id);
+            }
+        });
+    </script>
+</body>
+</html>
