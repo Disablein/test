@@ -91,20 +91,4 @@ INSERT INTO Payments (ticket_id, amount, payment_method) VALUES
 (4, 550.00, 'Карта'),
 (5, 800.00, 'Онлайн'),
 (6, 350.00, 'Карта');
-
-SELECT m.title, g.genre_name, h.hall_name, s.start_time, s.price
-FROM Sessions s
-JOIN Movies m ON s.movie_id = m.movie_id
-JOIN Genres g ON m.genre_id = g.genre_id
-JOIN Halls h ON s.hall_id = h.hall_id;
-
-SELECT m.title, SUM(p.amount) AS revenue
-FROM Movies m
-JOIN Sessions s ON m.movie_id = s.movie_id
-JOIN Tickets t ON s.session_id = t.session_id
-JOIN Payments p ON t.ticket_id = p.ticket_id
-GROUP BY m.title
-ORDER BY revenue DESC;
-
-SELECT * FROM Movies;
-SELECT * FROM Sessions;
+-- запросы
