@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Заметки</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="screen">
+    <div class="sidebar-purple">
+      <button id="btn-new" title="Новая заметка">＋</button>
+    </div>
+    <div class="notes-list">
+      <div class="notes-header">
+        <select id="sort-select">
+          <option value="date-desc">Сортировка по дате ↓</option>
+          <option value="date-asc">Сортировка по дате ↑</option>
+          <option value="title">По заголовку</option>
+        </select>
+        <input class="search-box" id="search" placeholder="Поиск заметок" />
+      </div>
+      <div class="notes-scroll" id="notes-scroll"></div>
+    </div>
+    <div class="editor" id="editor"></div>
+  </div>
+
+  <template id="tpl-empty">
+    <div class="empty-state">
+      <div>Заметка не выбрана</div>
+      <button id="btn-empty-create">Создать заметку</button>
+    </div>
+  </template>
+
+  <template id="tpl-editor">
+    <div class="top-bar">
+      <div class="spacer"></div>
+      <button id="btn-delete" class="trash" title="Удалить">🗑</button>
+    </div>
+    <div class="toolbar" id="toolbar">
+      <button data-cmd="formatBlock" data-val="H2" title="Заголовок"><b>AA</b></button>
+      <button data-cmd="formatBlock" data-val="P" title="Обычный текст">Ao</button>
+      <div class="divider"></div>
+      <select id="font-size-select" title="Размер шрифта">
+        <option value="">Размер</option>
+        <option value="1">10 px</option>
+        <option value="2">13 px</option>
+        <option value="3">16 px</option>
+        <option value="4">18 px</option>
+        <option value="5">24 px</option>
+        <option value="6">32 px</option>
+        <option value="7">48 px</option>
+      </select>
+      <div class="divider"></div>
+      <button data-cmd="bold" title="Жирный"><b>B</b></button>
+      <button data-cmd="italic" title="Курсив"><i>I</i></button>
+      <button data-cmd="underline" title="Подчёркнутый"><u>U</u></button>
+      <div class="divider"></div>
+      <button data-cmd="insertUnorderedList" title="Маркированный список">• Список</button>
+      <button data-cmd="insertOrderedList" title="Нумерованный список">1. Список</button>
+      <div class="divider"></div>
+      <button data-cmd="justifyLeft" title="По левому краю">⫷</button>
+      <button data-cmd="justifyCenter" title="По центру">≡</button>
+      <button data-cmd="justifyRight" title="По правому краю">⫸</button>
+      <div class="divider"></div>
+      <label class="color-btn" title="Цвет текста">
+        <b id="fore-indicator" style="border-bottom: 3px solid #111827; padding: 0 2px;">A</b>
+        <input type="color" id="fore-color" value="#111827">
+      </label>
+      <label class="color-btn" title="Цвет выделения маркером">
+        <span id="back-indicator" style="background: #fef08a; padding: 1px 4px; border-radius: 2px;">ab</span>
+        <input type="color" id="back-color" value="#fef08a">
+      </label>
+      <div class="divider"></div>
+      <button data-cmd="removeFormat" title="Очистить форматирование">✕</button>
+    </div>
+    <div class="content-wrap">
+      <div class="meta" id="note-meta"></div>
+      <input class="title-input" id="title-input" placeholder="Заголовок" />
+      <div class="body-input" id="body-input" contenteditable="true" data-placeholder="Текст заметки..."></div>
+    </div>
+  </template>
+
+  <script src="script.js"></script>
+</body>
+</html>
