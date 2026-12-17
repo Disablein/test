@@ -1,6 +1,10 @@
+// Названия месяцев и дней недели для вывода дат
 const MONTHS_RU = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
 const DOW_RU = ['ВС','ПН','ВТ','СР','ЧТ','ПТ','СБ'];
+
+// Команды форматирования для подсветки кнопок
 const STATE_CMDS = ['bold','italic','underline','insertUnorderedList','insertOrderedList','justifyLeft','justifyCenter','justifyRight'];
+
 const STORAGE_KEY = 'notes_app_v2';
 
 let notes = [];
@@ -16,7 +20,7 @@ let savedRange = null;
 const $ = id => document.getElementById(id);
 const notesScrollEl = $('notes-scroll');
 const editorEl = $('editor');
-const parserDiv = document.createElement('div');
+const parserDiv = document.createElement('div'); // для превращения HTML в текст
 
 const save = () => localStorage.setItem(STORAGE_KEY, JSON.stringify(notes));
 
@@ -61,12 +65,14 @@ function renderList() {
     return;
   }
 
-  const frag = document.createDocumentFragment();
+  const frag = document.createDocumentFragment(); // быстрая вставка всех карточек за раз
   let lastMonthKey = '';
 
   for (const n of list) {
     const p = formatDateParts(n.date);
     const mk = `${p.year}-${p.month}`;
+
+    // Группировка по месяцам
     if (mk !== lastMonthKey) {
       const lbl = document.createElement('div');
       lbl.className = 'month-label';
@@ -105,6 +111,7 @@ function renderList() {
   notesScrollEl.appendChild(frag);
 }
 
+// Клик по заметке в списке
 notesScrollEl.addEventListener('click', e => {
   const item = e.target.closest('.note-item');
   if (!item) return;
@@ -118,6 +125,7 @@ notesScrollEl.addEventListener('click', e => {
   renderEditor();
 });
 
+// Сохранить выделение (чтобы не потерять при клике на кнопку панели)
 function storeSelection(bodyEl) {
   const sel = window.getSelection();
   if (sel?.rangeCount > 0 && bodyEl.contains(sel.getRangeAt(0).commonAncestorContainer)) {
@@ -125,6 +133,7 @@ function storeSelection(bodyEl) {
   }
 }
 
+// Восстановить выделение
 function restoreSelection(bodyEl) {
   bodyEl.focus();
   if (!savedRange) return;
@@ -135,6 +144,7 @@ function restoreSelection(bodyEl) {
   } catch {}
 }
 
+// Подсветить активные кнопки панели
 function updateToolbarButtons() {
   const toolbar = $('toolbar');
   if (!toolbar) return;
@@ -146,6 +156,7 @@ function updateToolbarButtons() {
   }
 }
 
+// Слежка за выделением текста
 document.addEventListener('selectionchange', () => {
   const bodyEl = $('body-input');
   if (bodyEl && document.activeElement === bodyEl) {
@@ -154,6 +165,7 @@ document.addEventListener('selectionchange', () => {
   }
 });
 
+// Отрисовка редактора
 function renderEditor() {
   editorEl.textContent = '';
   const note = notes.find(n => n.id === activeId);
@@ -175,12 +187,14 @@ function renderEditor() {
   titleInput.value = note.title || '';
   bodyEl.innerHTML = note.body || '';
 
+  // Сохранение и обновление превью
   const syncNote = () => {
     note.body = bodyEl.innerHTML;
     save();
     updateCardPreview(note);
   };
 
+  // Выполнить команду форматирования
   const execFormat = (cmd, val = null) => {
     restoreSelection(bodyEl);
     document.execCommand('styleWithCSS', false, true);
@@ -190,6 +204,7 @@ function renderEditor() {
     syncNote();
   };
 
+  // Ввод заголовка
   titleInput.addEventListener('input', e => {
     note.title = e.target.value;
     save();
@@ -197,6 +212,7 @@ function renderEditor() {
     else updateCardPreview(note);
   });
 
+  // сохранение через 200 мс после последнего ввода
   let saveTimer = null;
   bodyEl.addEventListener('input', () => {
     clearTimeout(saveTimer);
@@ -204,6 +220,7 @@ function renderEditor() {
   });
 
   const toolbar = $('toolbar');
+
   toolbar.addEventListener('mousedown', e => {
     if (e.target.closest('button')) e.preventDefault();
     else if (e.target.matches('select, input')) storeSelection(bodyEl);
@@ -230,6 +247,7 @@ function renderEditor() {
     execFormat('hiliteColor', e.target.value);
   });
 
+  // Удаление заметки
   $('btn-delete').addEventListener('click', () => {
     if (!confirm('Удалить заметку?')) return;
     notes = notes.filter(n => n.id !== note.id);
@@ -241,6 +259,7 @@ function renderEditor() {
   });
 }
 
+// Создание новой заметки
 function createNote() {
   const newNote = { id: Date.now(), date: new Date().toISOString().slice(0, 10), title: '', body: '' };
   notes.push(newNote);
